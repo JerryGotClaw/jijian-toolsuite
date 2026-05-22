@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>极简工具箱 - 免费在线图片压缩/文字转语音/九宫格切图工具</title>
+    <meta name="description" content="极简工具箱提供7个免费在线工具，包括图片压缩、文字转语音、九宫格切图、二维码生成、图片格式转换等。无需注册，打开即用，纯浏览器端处理，不上传服务器。">
+    <meta name="keywords" content="在线工具,免费工具,图片压缩,文字转语音,九宫格切图,二维码生成,图片格式转换,图片水印,表情包制作,在线工具箱">
+    <meta name="robots" content="index, follow">
+    <style>
+        /* Reset */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f5f7;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            background: #fff;
+            border-bottom: 1px solid #e5e5e5;
+            z-index: 100;
+        }
+
+        .header-inner {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a73e8;
+            padding: 12px 0;
+        }
+
+        /* Tab bar */
+        .tab-bar {
+            display: flex;
+            overflow-x: auto;
+            gap: 4px;
+            padding-bottom: 8px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            flex-shrink: 0;
+            padding: 8px 16px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .tab-btn.active {
+            background: #1a73e8;
+            color: #fff;
+        }
+
+        /* Main container */
+        .main {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+
+        /* Tool panel */
+        .tool-panel {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Shared components */
+        .upload-zone { border: 2px dashed #d1d5db; border-radius: 8px; padding: 32px; text-align: center; cursor: pointer; transition: border-color 0.2s; margin-bottom: 16px; }
+        .upload-zone:hover, .upload-zone.dragover { border-color: #2563eb; background: #eff6ff; }
+        .upload-zone p { color: #666; font-size: 14px; }
+        .upload-zone .hint { font-size: 12px; color: #999; margin-top: 4px; }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 20px; background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; gap: 6px; }
+        .btn:hover { background: #1d4ed8; }
+        .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+        .btn-secondary { background: #fff; border: 1px solid #d1d5db; color: #333; }
+        .btn-secondary:hover { background: #f9fafb; }
+
+        .control-group { margin-bottom: 16px; }
+        .control-label { display: block; font-size: 13px; color: #666; margin-bottom: 6px; font-weight: 500; }
+        .control-input { width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
+        .control-input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+        input[type="range"] { width: 100%; }
+        input[type="file"] { display: none; }
+
+        .preview-area { background: #f9fafb; border-radius: 8px; padding: 16px; margin: 16px 0; text-align: center; }
+        .preview-area img { max-width: 100%; max-height: 300px; border-radius: 4px; }
+        .preview-area canvas { max-width: 100%; max-height: 300px; border-radius: 4px; }
+
+        .result-info { font-size: 13px; color: #666; margin-top: 8px; }
+        .result-actions { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+
+        select.control-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+
+        .divider { height: 1px; background: #e5e7eb; margin: 20px 0; }
+
+        footer { text-align: center; padding: 16px; font-size: 12px; color: #999; }
+
+        .tool-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+
+        /* Ad containers */
+        .ad-container { margin: 16px 0; }
+        .ad-placeholder { height: 60px; background: #e5e5e5; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #999; font-size: 12px; }
+        .ad-bottom { position: fixed; bottom: 0; left: 0; right: 0; height: 60px; background: #f5f5f5; border-top: 1px solid #ddd; display: flex; align-items: center; justify-content: center; z-index: 50; }
+        body { padding-bottom: 70px; }
+    </style>
+</head>
+<body>
+
+<!-- ============================================================
+     TOP AD PLACEMENT
+     Inject your ad code here (e.g., Google AdSense, direct ad).
+     The ad container #adTop is rendered inside <main> below.
+     ============================================================ -->
+
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">极简工具箱</div>
+            <nav class="tab-bar" id="tabBar">
+                <button class="tab-btn active" data-tool="tts">文字转语音</button>
+                <button class="tab-btn" data-tool="compress">图片压缩</button>
+                <button class="tab-btn" data-tool="grid">九宫格切图</button>
+                <button class="tab-btn" data-tool="qrcode">二维码生成</button>
+                <button class="tab-btn" data-tool="format">图片格式转换</button>
+                <button class="tab-btn" data-tool="watermark">图片水印</button>
+                <button class="tab-btn" data-tool="meme">表情包</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="ad-container" id="adTop">
+            <div class="ad-placeholder" id="adTopPlaceholder">广告位（结果前）</div>
+        </div>
+        <div id="toolContainer" class="tool-panel"></div>
+        <div class="ad-container" id="adBottom">
+            <div class="ad-placeholder" id="adBottomPlaceholder">广告位（底部）</div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script>
+        const toolInitializers = {};
+
+        const tools = {
+            tts: `<div class="tool-panel" id="panelTts">
+  <h2 class="tool-title">文字转语音</h2>
+  <div class="control-group">
+    <label class="control-label">输入文字</label>
+    <textarea id="ttsInput" class="control-input" rows="5" placeholder="请输入要转换为语音的文字..."></textarea>
+  </div>
+  <div class="control-group">
+    <label class="control-label">语速：<span id="ttsSpeedVal">1.0</span>x</label>
+    <input type="range" id="ttsSpeed" min="0.5" max="2" step="0.1" value="1">
+  </div>
+  <div class="control-group">
+    <label class="control-label">声音</label>
+    <select id="ttsVoice" class="control-input"></select>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button id="ttsSpeak" class="btn">▶ 开始朗读</button>
+    <button id="ttsStop" class="btn btn-secondary" disabled>⏹ 停止</button>
+  </div>
+</div>`,
+            compress: `<div class="tool-panel" id="panelCompress">
+  <h2 class="tool-title">图片压缩</h2>
+  <div class="upload-zone" id="compressZone">
+    <p>拖拽图片到这里，或点击上传</p>
+    <p class="hint">支持 JPG/PNG/WebP</p>
+    <input type="file" id="compressFile" accept="image/*">
+  </div>
+  <div class="preview-area" id="compressPreview" style="display:none"></div>
+  <div class="control-group">
+    <label class="control-label">压缩品质：<span id="compressQualityVal">80</span>%</label>
+    <input type="range" id="compressQuality" min="10" max="100" value="80">
+  </div>
+  <div class="control-group">
+    <label class="control-label">缩放比例：<span id="compressScaleVal">100</span>%</label>
+    <input type="range" id="compressScale" min="10" max="100" value="100">
+  </div>
+  <div id="compressInfo" class="result-info" style="display:none"></div>
+  <div class="result-actions" id="compressActions" style="display:none">
+    <button id="compressDownload" class="btn">下载压缩后图片</button>
+  </div>
+</div>`,
+            grid: `<div class="tool-panel" id="panelGrid">
+  <h2 class="tool-title">九宫格切图</h2>
+  <div class="control-group">
+    <label class="control-label">切图模式</label>
+    <select id="gridMode" class="control-input">
+      <option value="9">朋友圈九宫格 (1:1 × 9)</option>
+      <option value="4">小红书四宫格 (1:1 × 4)</option>
+    </select>
+  </div>
+  <div class="upload-zone" id="gridZone">
+    <p>拖拽图片到这里，或点击上传</p>
+    <p class="hint">自动适配九宫格/四宫格比例</p>
+    <input type="file" id="gridFile" accept="image/*">
+  </div>
+  <div class="preview-area" id="gridPreview" style="display:none"></div>
+  <div class="result-actions" id="gridActions" style="display:none">
+    <button id="gridDownloadAll" class="btn">打包下载全部</button>
+  </div>
+</div>`,
+            qrcode: `<div class="tool-panel" id="panelQrcode">
+  <h2 class="tool-title">二维码生成</h2>
+  <div class="control-group">
+    <label class="control-label">内容</label>
+    <input type="text" id="qrcodeContent" class="control-input" placeholder="输入链接或文字...">
+  </div>
+  <div class="control-group">
+    <label class="control-label">容错率</label>
+    <select id="qrcodeLevel" class="control-input">
+      <option value="L">低 (7%)</option>
+      <option value="M" selected>中 (15%)</option>
+      <option value="Q">高 (25%)</option>
+      <option value="H">最高 (30%)</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <label class="control-label">大小：<span id="qrcodeSizeVal">200</span>px</label>
+    <input type="range" id="qrcodeSize" min="100" max="300" value="200">
+  </div>
+  <button id="qrcodeGenerate" class="btn" style="margin-bottom:16px">生成二维码</button>
+  <div class="preview-area" id="qrcodePreview" style="display:none">
+    <div id="qrcodeOutput"></div>
+  </div>
+  <div class="result-actions" id="qrcodeActions" style="display:none">
+    <button id="qrcodeDownload" class="btn">下载PNG</button>
+  </div>
+</div>`,
+            watermark: `<div class="tool-panel" id="panelWatermark">
+  <h2 class="tool-title">图片水印</h2>
+  <div class="upload-zone" id="watermarkZone">
+    <p>拖拽图片到这里，或点击上传</p>
+    <input type="file" id="watermarkFile" accept="image/*">
+  </div>
+  <div class="control-group">
+    <label class="control-label">水印文字</label>
+    <input type="text" id="watermarkText" class="control-input" placeholder="输入水印文字...">
+  </div>
+  <div class="control-group">
+    <label class="control-label">位置</label>
+    <select id="watermarkPosition" class="control-input">
+      <option value="center">居中</option>
+      <option value="top-left">左上</option>
+      <option value="top-right">右上</option>
+      <option value="bottom-left">左下</option>
+      <option value="bottom-right">右下</option>
+      <option value="tile">平铺</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <label class="control-label">透明度：<span id="watermarkOpacityVal">50</span>%</label>
+    <input type="range" id="watermarkOpacity" min="10" max="100" value="50">
+  </div>
+  <div class="preview-area" id="watermarkPreview" style="display:none"></div>
+  <div class="result-actions" id="watermarkActions" style="display:none">
+    <button id="watermarkDownload" class="btn">下载带水印图片</button>
+  </div>
+</div>`,
+            meme: `<div class="tool-panel" id="panelMeme">
+  <h2 class="tool-title">表情包制作</h2>
+  <div class="upload-zone" id="memeZone">
+    <p>拖拽图片到这里，或点击上传</p>
+    <input type="file" id="memeFile" accept="image/*">
+  </div>
+  <div class="control-group">
+    <label class="control-label">上排文字</label>
+    <input type="text" id="memeTopText" class="control-input" placeholder="输入上排文字...">
+  </div>
+  <div class="control-group">
+    <label class="control-label">下排文字</label>
+    <input type="text" id="memeBottomText" class="control-input" placeholder="输入下排文字...">
+  </div>
+  <div class="control-group">
+    <label class="control-label">字体大小：<span id="memeFontSizeVal">32</span>px</label>
+    <input type="range" id="memeFontSize" min="16" max="72" value="32">
+  </div>
+  <div class="preview-area" id="memePreview" style="display:none"></div>
+  <div class="result-actions" id="memeActions" style="display:none">
+    <button id="memeDownload" class="btn">下载表情包</button>
+  </div>
+</div>`,
+            format: `<div class="tool-panel" id="panelFormat">
+  <h2 class="tool-title">图片格式转换</h2>
+  <div class="upload-zone" id="formatZone">
+    <p>拖拽图片到这里，或点击上传</p>
+    <p class="hint">支持 JPG/PNG/WebP 互转</p>
+    <input type="file" id="formatFile" accept="image/*">
+  </div>
+  <div class="control-group">
+    <label class="control-label">目标格式</label>
+    <select id="formatTarget" class="control-input">
+      <option value="image/png">PNG</option>
+      <option value="image/jpeg">JPEG</option>
+      <option value="image/webp">WebP</option>
+    </select>
+  </div>
+  <div class="control-group" id="formatQualityGroup">
+    <label class="control-label">品质：<span id="formatQualityVal">90</span>%</label>
+    <input type="range" id="formatQuality" min="10" max="100" value="90">
+  </div>
+  <div class="preview-area" id="formatPreview" style="display:none"></div>
+  <div class="result-info" id="formatInfo" style="display:none"></div>
+  <div class="result-actions" id="formatActions" style="display:none">
+    <button id="formatDownload" class="btn">下载转换后图片</button>
+  </div>
+</div>`
+        };
+
+        function initGrid() {
+          const zone = document.getElementById('gridZone');
+          const fileInput = document.getElementById('gridFile');
+          const preview = document.getElementById('gridPreview');
+          const modeSelect = document.getElementById('gridMode');
+          const actions = document.getElementById('gridActions');
+          const downloadAllBtn = document.getElementById('gridDownloadAll');
+          if (!zone) return;
+
+          let originalImg = null;
+          let slices = [];
+
+          zone.addEventListener('click', () => fileInput.click());
+          zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+          zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+          zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); handleFile(e.dataTransfer.files[0]); });
+          fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+
+          modeSelect.addEventListener('change', () => { if (originalImg) generateSlices(); });
+
+          function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+              originalImg = new Image();
+              originalImg.onload = () => generateSlices();
+              originalImg.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+          }
+
+          function generateSlices() {
+            const mode = parseInt(modeSelect.value);
+            const count = mode;
+            const size = Math.min(originalImg.width, originalImg.height);
+            const cellSize = size / Math.sqrt(mode);
+            const cols = Math.sqrt(mode);
+
+            preview.innerHTML = '<div id="gridSliceContainer" style="display:grid;gap:4px"></div>';
+            const container = document.getElementById('gridSliceContainer');
+            container.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
+            slices = [];
+
+            for (let i = 0; i < count; i++) {
+              const row = Math.floor(i / cols);
+              const col = i % cols;
+              const canvas = document.createElement('canvas');
+              canvas.width = cellSize;
+              canvas.height = cellSize;
+              const ctx = canvas.getContext('2d');
+              const srcX = (originalImg.width - size) / 2 + col * cellSize;
+              const srcY = (originalImg.height - size) / 2 + row * cellSize;
+              ctx.drawImage(originalImg, srcX, srcY, cellSize, cellSize, 0, 0, cellSize, cellSize);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+              slices.push({ name: 'slice_' + (i + 1) + '.jpg', dataUrl: dataUrl });
+              const img = document.createElement('img');
+              img.src = dataUrl;
+              img.style.cssText = 'width:100%;border-radius:4px;';
+              container.appendChild(img);
+            }
+
+            preview.style.display = 'block';
+            actions.style.display = 'flex';
+          }
+
+          downloadAllBtn.addEventListener('click', async () => {
+            const zip = new JSZip();
+            slices.forEach(s => {
+              const base64 = s.dataUrl.split(',')[1];
+              zip.file(s.name, base64, { base64: true });
+            });
+            const blob = await zip.generateAsync({ type: 'blob' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'grid_slices.zip'; a.click();
+            URL.revokeObjectURL(url);
+          });
+        }
+
+        // Task 4: 图片压缩
+        function initCompress() {
+          const zone = document.getElementById('compressZone');
+          const fileInput = document.getElementById('compressFile');
+          const preview = document.getElementById('compressPreview');
+          const qualitySlider = document.getElementById('compressQuality');
+          const qualityVal = document.getElementById('compressQualityVal');
+          const scaleSlider = document.getElementById('compressScale');
+          const scaleVal = document.getElementById('compressScaleVal');
+          const info = document.getElementById('compressInfo');
+          const actions = document.getElementById('compressActions');
+          const downloadBtn = document.getElementById('compressDownload');
+          if (!zone) return;
+
+          let originalFile = null;
+          let originalImg = null;
+          let resultBlob = null;
+
+          qualitySlider.addEventListener('input', () => { qualityVal.textContent = qualitySlider.value; recompress(); });
+          scaleSlider.addEventListener('input', () => { scaleVal.textContent = scaleSlider.value; recompress(); });
+
+          zone.addEventListener('click', () => fileInput.click());
+          zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+          zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+          zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); handleFile(e.dataTransfer.files[0]); });
+          fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+
+          function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            originalFile = file;
+            const reader = new FileReader();
+            reader.onload = e => {
+              originalImg = new Image();
+              originalImg.onload = () => {
+                preview.style.display = 'block';
+                preview.innerHTML = '<img src="' + e.target.result + '" alt="原图">';
+                recompress();
+              };
+              originalImg.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+          }
+
+          function recompress() {
+            if (!originalImg) return;
+            const canvas = document.createElement('canvas');
+            const scale = parseInt(scaleSlider.value) / 100;
+            canvas.width = originalImg.width * scale;
+            canvas.height = originalImg.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(originalImg, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(blob => {
+              resultBlob = blob;
+              const sizeKB = (blob.size / 1024).toFixed(1);
+              const origKB = (originalFile.size / 1024).toFixed(1);
+              info.style.display = 'block';
+              info.textContent = '原图: ' + origKB + 'KB → 压缩后: ' + sizeKB + 'KB';
+              actions.style.display = 'flex';
+            }, 'image/jpeg', parseInt(qualitySlider.value) / 100);
+          }
+
+          downloadBtn.addEventListener('click', () => {
+            if (!resultBlob) return;
+            const url = URL.createObjectURL(resultBlob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'compressed.jpg'; a.click();
+            URL.revokeObjectURL(url);
+          });
+        }
+
+        toolInitializers.compress = initCompress;
+
+        // Task 3: 文字转语音
+        let ttsUtterance = null;
+        function initTTS() {
+          const input = document.getElementById('ttsInput');
+          const speedSlider = document.getElementById('ttsSpeed');
+          const speedVal = document.getElementById('ttsSpeedVal');
+          const voiceSelect = document.getElementById('ttsVoice');
+          const speakBtn = document.getElementById('ttsSpeak');
+          const stopBtn = document.getElementById('ttsStop');
+          if (!input) return;
+
+          function populateVoices() {
+            const voices = speechSynthesis.getVoices().filter(v => v.lang.startsWith('zh') || v.lang.startsWith('en'));
+            voiceSelect.innerHTML = '';
+            voices.forEach(v => {
+              const opt = document.createElement('option');
+              opt.value = v.name;
+              opt.textContent = v.name + ' (' + v.lang + ')';
+              voiceSelect.appendChild(opt);
+            });
+          }
+          populateVoices();
+          speechSynthesis.onvoiceschanged = populateVoices;
+
+          speedSlider.addEventListener('input', () => { speedVal.textContent = parseFloat(speedSlider.value).toFixed(1); });
+
+          speakBtn.addEventListener('click', () => {
+            if (speechSynthesis.speaking) { speechSynthesis.cancel(); }
+            const utterance = new SpeechSynthesisUtterance(input.value);
+            utterance.rate = parseFloat(speedSlider.value);
+            const selectedVoice = speechSynthesis.getVoices().find(v => v.name === voiceSelect.value);
+            if (selectedVoice) utterance.voice = selectedVoice;
+            utterance.onend = () => { speakBtn.disabled = false; stopBtn.disabled = true; };
+            ttsUtterance = utterance;
+            speechSynthesis.speak(utterance);
+            speakBtn.disabled = true;
+            stopBtn.disabled = false;
+          });
+
+          stopBtn.addEventListener('click', () => {
+            speechSynthesis.cancel();
+            speakBtn.disabled = false;
+            stopBtn.disabled = true;
+          });
+        }
+
+toolInitializers.grid = initGrid;
+        toolInitializers.tts = initTTS;
+
+
+        function initQrcode() {
+            const contentInput = document.getElementById('qrcodeContent');
+            const levelSelect = document.getElementById('qrcodeLevel');
+            const sizeSlider = document.getElementById('qrcodeSize');
+            const sizeVal = document.getElementById('qrcodeSizeVal');
+            const generateBtn = document.getElementById('qrcodeGenerate');
+            const preview = document.getElementById('qrcodePreview');
+            const output = document.getElementById('qrcodeOutput');
+            const actions = document.getElementById('qrcodeActions');
+            const downloadBtn = document.getElementById('qrcodeDownload');
+            if (!contentInput) return;
+
+            let qrInstance = null;
+            let qrDataUrl = null;
+
+            sizeSlider.addEventListener('input', () => { sizeVal.textContent = sizeSlider.value; });
+            generateBtn.addEventListener('click', generate);
+            contentInput.addEventListener('keydown', e => { if (e.key === 'Enter') generate(); });
+
+            function generate() {
+                const content = contentInput.value.trim();
+                if (!content) { alert('请输入内容'); return; }
+                output.innerHTML = '';
+                if (qrInstance) qrInstance.clear();
+                qrInstance = new QRCode(output, {
+                    text: content,
+                    correctLevel: QRCode.CorrectLevel[levelSelect.value],
+                    width: parseInt(sizeSlider.value),
+                    height: parseInt(sizeSlider.value)
+                });
+                setTimeout(() => {
+                    const canvas = output.querySelector('canvas');
+                    if (canvas) {
+                        qrDataUrl = canvas.toDataURL('image/png');
+                        preview.style.display = 'block';
+                        actions.style.display = 'flex';
+                    }
+                }, 100);
+            }
+
+            downloadBtn.addEventListener('click', () => {
+                if (!qrDataUrl) return;
+                const a = document.createElement('a');
+                a.href = qrDataUrl; a.download = 'qrcode.png'; a.click();
+            });
+        }
+
+        function initFormat() {
+          const zone = document.getElementById('formatZone');
+          const fileInput = document.getElementById('formatFile');
+          const targetSelect = document.getElementById('formatTarget');
+          const qualitySlider = document.getElementById('formatQuality');
+          const qualityVal = document.getElementById('formatQualityVal');
+          const qualityGroup = document.getElementById('formatQualityGroup');
+          const preview = document.getElementById('formatPreview');
+          const info = document.getElementById('formatInfo');
+          const actions = document.getElementById('formatActions');
+          const downloadBtn = document.getElementById('formatDownload');
+          if (!zone) return;
+
+          let originalImg = null;
+          let resultBlob = null;
+
+          targetSelect.addEventListener('change', () => {
+            qualityGroup.style.display = (targetSelect.value === 'image/png') ? 'none' : 'block';
+            if (originalImg) convert();
+          });
+          qualitySlider.addEventListener('input', () => { qualityVal.textContent = qualitySlider.value; if (originalImg) convert(); });
+
+          zone.addEventListener('click', () => fileInput.click());
+          zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+          zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+          zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); handleFile(e.dataTransfer.files[0]); });
+          fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+
+          function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            originalImg = new Image();
+            originalImg.onload = () => convert();
+            originalImg.src = URL.createObjectURL(file);
+          }
+
+          function convert() {
+            const canvas = document.createElement('canvas');
+            canvas.width = originalImg.width;
+            canvas.height = originalImg.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(originalImg, 0, 0);
+            const mime = targetSelect.value;
+            const quality = parseInt(qualitySlider.value) / 100;
+            canvas.toBlob(blob => {
+              resultBlob = blob;
+              const ext = mime.split('/')[1];
+              const sizeKB = (blob.size / 1024).toFixed(1);
+              preview.style.display = 'block';
+              preview.innerHTML = '<img src="' + URL.createObjectURL(blob) + '" alt="预览">';
+              info.style.display = 'block';
+              info.textContent = '转换后格式: ' + ext.toUpperCase() + ', 大小: ' + sizeKB + 'KB';
+              actions.style.display = 'flex';
+            }, mime, mime === 'image/png' ? undefined : quality);
+          }
+
+          downloadBtn.addEventListener('click', () => {
+            if (!resultBlob) return;
+            const ext = targetSelect.value.split('/')[1];
+            const url = URL.createObjectURL(resultBlob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'converted.' + ext; a.click();
+            URL.revokeObjectURL(url);
+          });
+        }
+
+        toolInitializers.format = initFormat;
+        toolInitializers.qrcode = initQrcode;
+
+        function initWatermark() {
+          const zone = document.getElementById('watermarkZone');
+          const fileInput = document.getElementById('watermarkFile');
+          const textInput = document.getElementById('watermarkText');
+          const positionSelect = document.getElementById('watermarkPosition');
+          const opacitySlider = document.getElementById('watermarkOpacity');
+          const opacityVal = document.getElementById('watermarkOpacityVal');
+          const preview = document.getElementById('watermarkPreview');
+          const actions = document.getElementById('watermarkActions');
+          const downloadBtn = document.getElementById('watermarkDownload');
+          if (!zone) return;
+          let originalImg = null;
+          let resultBlob = null;
+          opacitySlider.addEventListener('input', () => { opacityVal.textContent = opacitySlider.value; applyWatermark(); });
+          textInput.addEventListener('input', applyWatermark);
+          positionSelect.addEventListener('change', applyWatermark);
+          zone.addEventListener('click', () => fileInput.click());
+          zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+          zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+          zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); handleFile(e.dataTransfer.files[0]); });
+          fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+          function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            originalImg = new Image();
+            originalImg.onload = () => applyWatermark();
+            originalImg.src = URL.createObjectURL(file);
+          }
+          function applyWatermark() {
+            if (!originalImg) return;
+            const text = textInput.value.trim() || '水印';
+            const position = positionSelect.value;
+            const opacity = parseInt(opacitySlider.value) / 100;
+            const canvas = document.createElement('canvas');
+            canvas.width = originalImg.width;
+            canvas.height = originalImg.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(originalImg, 0, 0);
+            const fontSize = Math.max(originalImg.width / 20, 20);
+            ctx.globalAlpha = opacity;
+            ctx.fillStyle = '#fff';
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = fontSize / 15;
+            ctx.font = 'bold ' + fontSize + 'px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            function drawText(x, y) { ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+            if (position === 'tile') {
+              const tileSpacing = fontSize * 4;
+              for (let y = tileSpacing; y < originalImg.height + tileSpacing; y += tileSpacing) {
+                for (let x = tileSpacing; x < originalImg.width + tileSpacing; x += tileSpacing) { drawText(x, y); }
+              }
+            } else {
+              let x, y;
+              if (position === 'center') { x = originalImg.width / 2; y = originalImg.height / 2; }
+              else if (position === 'top-left') { x = fontSize * 2; y = fontSize * 2; }
+              else if (position === 'top-right') { x = originalImg.width - fontSize * 2; y = fontSize * 2; }
+              else if (position === 'bottom-left') { x = fontSize * 2; y = originalImg.height - fontSize * 2; }
+              else if (position === 'bottom-right') { x = originalImg.width - fontSize * 2; y = originalImg.height - fontSize * 2; }
+              drawText(x, y);
+            }
+            canvas.toBlob(blob => {
+              resultBlob = blob;
+              preview.style.display = 'block';
+              preview.innerHTML = '<img src="' + URL.createObjectURL(blob) + '" alt="水印预览">';
+              actions.style.display = 'flex';
+            }, 'image/png');
+          }
+          downloadBtn.addEventListener('click', () => {
+            if (!resultBlob) return;
+            const url = URL.createObjectURL(resultBlob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'watermarked.png'; a.click();
+            URL.revokeObjectURL(url);
+          });
+        }
+
+        function initMeme() {
+          const zone = document.getElementById('memeZone');
+          const fileInput = document.getElementById('memeFile');
+          const topTextInput = document.getElementById('memeTopText');
+          const bottomTextInput = document.getElementById('memeBottomText');
+          const fontSizeSlider = document.getElementById('memeFontSize');
+          const fontSizeVal = document.getElementById('memeFontSizeVal');
+          const preview = document.getElementById('memePreview');
+          const actions = document.getElementById('memeActions');
+          const downloadBtn = document.getElementById('memeDownload');
+          if (!zone) return;
+          let originalImg = null;
+          let resultBlob = null;
+          fontSizeSlider.addEventListener('input', () => { fontSizeVal.textContent = fontSizeSlider.value + 'px'; drawMeme(); });
+          topTextInput.addEventListener('input', drawMeme);
+          bottomTextInput.addEventListener('input', drawMeme);
+          zone.addEventListener('click', () => fileInput.click());
+          zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+          zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+          zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); handleFile(e.dataTransfer.files[0]); });
+          fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+          function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            originalImg = new Image();
+            originalImg.onload = () => drawMeme();
+            originalImg.src = URL.createObjectURL(file);
+          }
+          function drawMeme() {
+            if (!originalImg) return;
+            const fontSize = parseInt(fontSizeSlider.value);
+            const topText = topTextInput.value.trim().toUpperCase();
+            const bottomText = bottomTextInput.value.trim().toUpperCase();
+            const canvas = document.createElement('canvas');
+            canvas.width = originalImg.width;
+            canvas.height = originalImg.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(originalImg, 0, 0);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = 'bold ' + fontSize + 'px Impact, Arial, sans-serif';
+            const lines = [topText, bottomText];
+            lines.forEach((line, i) => {
+              if (!line) return;
+              const y = i === 0 ? fontSize * 2 : originalImg.height - fontSize * 2;
+              ctx.strokeStyle = '#000';
+              ctx.lineWidth = fontSize / 10;
+              ctx.strokeText(line, originalImg.width / 2, y);
+              ctx.fillStyle = '#fff';
+              ctx.fillText(line, originalImg.width / 2, y);
+            });
+            canvas.toBlob(blob => {
+              resultBlob = blob;
+              preview.style.display = 'block';
+              preview.innerHTML = '<img src="' + URL.createObjectURL(blob) + '" alt="表情包预览">';
+              actions.style.display = 'flex';
+            }, 'image/png');
+          }
+          downloadBtn.addEventListener('click', () => {
+            if (!resultBlob) return;
+            const url = URL.createObjectURL(resultBlob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'meme.png'; a.click();
+            URL.revokeObjectURL(url);
+          });
+        }
+
+        toolInitializers.watermark = initWatermark;
+        toolInitializers.meme = initMeme;
+
+        function switchTool(toolName) {
+            // Update tab active state
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tool === toolName);
+            });
+
+            // Replace tool container content
+            const container = document.getElementById('toolContainer');
+            container.innerHTML = tools[toolName] || '';
+            if (toolInitializers[toolName]) toolInitializers[toolName]();
+        }
+
+        // Initialize with first tool
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set up tab click handlers
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    switchTool(btn.dataset.tool);
+                });
+            });
+
+            // Show default tool
+            switchTool('tts');
+        });
+    </script>
+
+<!-- ============================================================
+     BOTTOM FIXED AD PLACEMENT
+     Inject your fixed/sticky ad code here (e.g., Google AdSense
+     fixed bottom ad, direct ad banner). The ad container
+     #adBottomFixed is rendered in <footer> below.
+     ============================================================ -->
+
+    <footer>
+        <div class="ad-bottom" id="adBottomFixed">
+            <div class="ad-placeholder" id="adBottomFixedPlaceholder">广告位（底部横条）</div>
+        </div>
+        <p>© 2026 极简工具箱 · 无需注册 · 纯浏览器端处理 · 隐私安全</p>
+    </footer>
+</body>
+</html>
