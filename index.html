@@ -1012,73 +1012,73 @@ toolInitializers.grid = initGrid;
         // Inpaint 核心算法（来自 ai-remover，简单扩散填充）
         async function runInpaintFn(imageData, mask) {
           return new Promise((resolve, reject) => {
-            const workerCode = \`
-              self.addEventListener('message', (e) => {
-                const { buffer, width, height, mask } = e.data;
-                const out = new Uint8ClampedArray(buffer);
-                const m = new Uint8Array(mask);
-                let initialCount = 0;
-                for (let i = 0; i < m.length; i++) if (m[i]) initialCount++;
-                const maxIter = Math.max(width, height);
-                for (let iter = 0; iter < maxIter; iter++) {
-                  let changed = false;
-                  const nextMask = new Uint8Array(m);
-                  const nextOut = new Uint8ClampedArray(out);
-                  for (let y = 0; y < height; y++) {
-                    for (let x = 0; x < width; x++) {
-                      const idx = y * width + x;
-                      if (m[idx] === 0) continue;
-                      let r = 0, g = 0, b = 0, count = 0;
-                      for (let dy = -1; dy <= 1; dy++) {
-                        for (let dx = -1; dx <= 1; dx++) {
-                          if (dx === 0 && dy === 0) continue;
-                          const nx = x + dx, ny = y + dy;
-                          if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
-                          const nIdx = ny * width + nx;
-                          if (m[nIdx] === 0) {
-                            const p = nIdx * 4;
-                            r += out[p]; g += out[p+1]; b += out[p+2]; count++;
-                          }
-                        }
-                      }
-                      if (count > 0) {
-                        const p = idx * 4;
-                        nextOut[p] = r/count; nextOut[p+1] = g/count; nextOut[p+2] = b/count;
-                        nextOut[p+3] = 255;
-                        nextMask[idx] = 0;
-                        changed = true;
-                      }
-                    }
-                  }
-                  out.set(nextOut); m.set(nextMask);
-                  if (!changed) break;
-                }
-                for (let pass = 0; pass < 4; pass++) {
-                  const smoothed = new Uint8ClampedArray(out);
-                  for (let y = 0; y < height; y++) {
-                    for (let x = 0; x < width; x++) {
-                      const idx = y * width + x;
-                      if (m[idx] === 0) continue;
-                      let r = 0, g = 0, b = 0, count = 0;
-                      for (let dy = -1; dy <= 1; dy++) {
-                        for (let dx = -1; dx <= 1; dx++) {
-                          const nx = x + dx, ny = y + dy;
-                          if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
-                          const nIdx = ny * width + nx;
-                          const p = nIdx * 4;
-                          r += out[p]; g += out[p+1]; b += out[p+2]; count++;
-                        }
-                      }
-                      const p = idx * 4;
-                      smoothed[p] = r/count; smoothed[p+1] = g/count; smoothed[p+2] = b/count;
-                      smoothed[p+3] = 255;
-                    }
-                  }
-                  out.set(smoothed);
-                }
-                self.postMessage({ type: 'done', buffer: out.buffer, width, height }, [out.buffer]);
-              });
-            \`;
+            const workerCode = [
+              "self.addEventListener('message', (e) => {",
+              "  const { buffer, width, height, mask } = e.data;",
+              "  const out = new Uint8ClampedArray(buffer);",
+              "  const m = new Uint8Array(mask);",
+              "  let initialCount = 0;",
+              "  for (let i = 0; i < m.length; i++) if (m[i]) initialCount++;",
+              "  const maxIter = Math.max(width, height);",
+              "  for (let iter = 0; iter < maxIter; iter++) {",
+              "    let changed = false;",
+              "    const nextMask = new Uint8Array(m);",
+              "    const nextOut = new Uint8ClampedArray(out);",
+              "    for (let y = 0; y < height; y++) {",
+              "      for (let x = 0; x < width; x++) {",
+              "        const idx = y * width + x;",
+              "        if (m[idx] === 0) continue;",
+              "        let r = 0, g = 0, b = 0, count = 0;",
+              "        for (let dy = -1; dy <= 1; dy++) {",
+              "          for (let dx = -1; dx <= 1; dx++) {",
+              "            if (dx === 0 && dy === 0) continue;",
+              "            const nx = x + dx, ny = y + dy;",
+              "            if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;",
+              "            const nIdx = ny * width + nx;",
+              "            if (m[nIdx] === 0) {",
+              "              const p = nIdx * 4;",
+              "              r += out[p]; g += out[p+1]; b += out[p+2]; count++;",
+              "            }",
+              "          }",
+              "        }",
+              "        if (count > 0) {",
+              "          const p = idx * 4;",
+              "          nextOut[p] = r/count; nextOut[p+1] = g/count; nextOut[p+2] = b/count;",
+              "          nextOut[p+3] = 255;",
+              "          nextMask[idx] = 0;",
+              "          changed = true;",
+              "        }",
+              "      }",
+              "    }",
+              "    out.set(nextOut); m.set(nextMask);",
+              "    if (!changed) break;",
+              "  }",
+              "  for (let pass = 0; pass < 4; pass++) {",
+              "    const smoothed = new Uint8ClampedArray(out);",
+              "    for (let y = 0; y < height; y++) {",
+              "      for (let x = 0; x < width; x++) {",
+              "        const idx = y * width + x;",
+              "        if (m[idx] === 0) continue;",
+              "        let r = 0, g = 0, b = 0, count = 0;",
+              "        for (let dy = -1; dy <= 1; dy++) {",
+              "          for (let dx = -1; dx <= 1; dx++) {",
+              "            const nx = x + dx, ny = y + dy;",
+              "            if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;",
+              "            const nIdx = ny * width + nx;",
+              "            const p = nIdx * 4;",
+              "            r += out[p]; g += out[p+1]; b += out[p+2]; count++;",
+              "          }",
+              "        }",
+              "        const p = idx * 4;",
+              "        smoothed[p] = r/count; smoothed[p+1] = g/count; smoothed[p+2] = b/count;",
+              "        smoothed[p+3] = 255;",
+              "      }",
+              "    }",
+              "    out.set(smoothed);",
+              "  }",
+              "  self.postMessage({ type: 'done', buffer: out.buffer, width, height }, [out.buffer]);",
+              "});"
+            ].join('\n');
             const blob = new Blob([workerCode], { type: 'application/javascript' });
             const workerUrl = URL.createObjectURL(blob);
             const worker = new Worker(workerUrl);
